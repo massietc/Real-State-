@@ -38,6 +38,114 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
 @media(max-width:760px){:root{--gutter:24px}.header{grid-template-columns:1fr auto;padding-top:21px;padding-bottom:21px}.header .nav-cta{display:none}.menu-btn{display:flex;gap:10px;align-items:center;padding:9px 0;color:#fff}.menu-btn i{display:grid;gap:4px}.menu-btn i:before,.menu-btn i:after{content:"";height:1px;width:24px;background:currentColor}.header .nav{display:none;position:absolute;top:100%;left:0;right:0;background:#171a17;align-items:stretch;flex-direction:column;gap:0;padding:12px var(--gutter) 24px}.header.open .nav{display:flex}.nav .mobile-inquiry{display:block}.nav a{padding:18px 0;border-bottom:1px solid #ffffff24}.nav a:after{display:none}.hero{min-height:max(620px,100svh);padding-top:110px;padding-bottom:128px}.hero h1{font-size:clamp(59px,12.5vw,92px);max-width:650px;letter-spacing:-.06em}.hero-copy{font-size:15px;line-height:1.65}.hero .eyebrow{font-size:9px}.hero-shade{background:linear-gradient(0deg,#0c130edb 0%,#0c130e52 60%,#0c130e66 100%)}.hero-bottom{bottom:25px;gap:12px;padding-top:15px}.scene-controls{gap:12px}.scene-dot{width:22px}.scroll-link{font-size:0;gap:0}.scroll-link span{font-size:23px}.scene-number{font-size:10px}.section-top{margin-bottom:27px}.intro-layout{grid-template-columns:1fr;gap:24px;margin-bottom:36px}.display{font-size:clamp(46px,9.5vw,72px)}.arch-frame{min-height:400px}.arch-caption{bottom:18px;left:18px;right:18px;align-items:start;flex-direction:column}.arch-caption span{font-size:9px}.features{grid-template-columns:1fr;gap:25px}.feature p{max-width:none}.experience-head,.gallery-head{align-items:start;flex-direction:column;gap:23px;margin-bottom:32px}.experience-head>p,.gallery-head p{max-width:none}.tour{grid-template-columns:1fr;min-height:0}.tour-visual{min-height:0;aspect-ratio:1.25}.tour-caption{bottom:15px;left:15px;right:15px}.tour-caption .eyebrow{font-size:8px;gap:8px}.tour-caption .eyebrow:before{width:17px}.tour-panel{padding:24px}.tour-panel p{min-height:0}.tour-panel h3{font-size:42px;margin:19px 0 12px}.tour-tabs{margin-top:25px}.gallery-grid{grid-template-columns:1fr;gap:35px}.gallery-item:nth-child(even){margin-top:0}.gallery-item:nth-child(even) .gallery-image{aspect-ratio:1.38}.gallery-label h3{font-size:24px}.contact{min-height:570px}.contact .display{font-size:clamp(49px,10vw,78px)}.footer-top,.footer-bottom{align-items:start;flex-direction:column}.footer-top{gap:28px}.footer-nav{gap:20px}.footer-bottom{gap:10px}.lightbox-controls{padding:12px}.lightbox-controls strong{font-size:17px}.lightbox-controls .icon-btn,.close-button{width:34px;height:34px}}
 @media(max-width:360px){.hero h1{font-size:53px}.scene-number{display:none}.hero .btn{gap:13px;padding:15px}.tour-caption .eyebrow{letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}.hero-scene,.tour-image{transform:none}.arch-picture,.contact-bg{transform:none}}
+/* Cinematic motion system: transform-only camera moves, scroll-scrubbed film and accessible controls. */
+.hero{--hero-shift:0px;--hero-fade:1}
+.hero-media{transform:translate3d(var(--camera-x,0px),var(--camera-y,0px),0) scale(var(--camera-zoom,1.045));transform-origin:50% 55%;will-change:transform}
+.hero-body{transform:translate3d(0,var(--hero-shift),0);opacity:var(--hero-fade)}
+.hero-body h1{animation:none}
+.hero-title-mask{display:block;overflow:hidden;padding-bottom:.11em;margin-bottom:-.11em}
+.hero-title-mask>span{display:block;animation:unmask-title 1.6s cubic-bezier(.12,.78,.22,1) both;transform-origin:bottom left}
+.hero-title-mask:nth-child(2)>span{animation-delay:.16s}
+@keyframes unmask-title{0%{transform:translate3d(0,125%,0) rotate(3deg);opacity:.2}100%{transform:none;opacity:1}}
+.hero-scene{transition:opacity 1.65s cubic-bezier(.42,0,.25,1),transform 13s linear}
+.hero .hero-copy{animation-delay:.55s}.hero .btn{animation-delay:.73s}
+.scene-dot:after{background:#fff4}
+.scene-dot.active:after{background:linear-gradient(to right,#e9cc9e 0%,#e9cc9e var(--hero-progress,100%),#fff5 var(--hero-progress,100%),#fff5 100%)}
+.btn .arrow{display:inline-block;transition:transform .5s var(--ease)}
+.btn:hover .arrow{transform:translate(4px,-3px)}
+.header .brand-mark{transition:transform .6s var(--ease)}.header .brand:hover .brand-mark{transform:rotate(-6deg)}
+
+/* Scroll-owned cinematic film. The ordinary tour remains independently usable. */
+.film{position:relative;height:320svh;background:#121811;color:#fff;isolation:isolate;scroll-margin-top:0!important}
+.film-stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;padding:100px var(--gutter) 120px}
+.film-visual{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#151b13}
+.film-shot{position:absolute;inset:-2%;background-position:center;background-size:cover;opacity:0;transform:scale(1.06);transform-origin:50% 55%;will-change:opacity,transform}
+.film-shot:nth-child(1){background-image:var(--hero-art);opacity:1;background-position:56% 50%}
+.film-shot:nth-child(2){background-image:var(--interior-art)}
+.film-shot:nth-child(3){background-image:var(--pool-art);background-position:50% 55%}
+.film-shot:nth-child(4){background-image:var(--bath-art)}
+.film-overlay{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,12,9,.68),rgba(8,12,9,.2) 52%,transparent 90%),linear-gradient(0deg,rgba(9,14,10,.95),rgba(9,14,10,.15) 55%,transparent),linear-gradient(180deg,#07110b70,transparent 25%)}
+.film-top{position:absolute;left:var(--gutter);right:var(--gutter);top:max(116px,13vh);display:flex;align-items:center;justify-content:space-between;gap:20px;color:#ead5b2}
+.film-top .eyebrow{font-size:10px}
+.film-top .film-instruction{font-size:10px;text-transform:uppercase;letter-spacing:.16em;display:flex;align-items:center;gap:9px;color:#fff9}
+.film-top .film-instruction::after{content:"↓";font-size:19px;animation:float 2s ease-in-out infinite}
+.film-text{max-width:930px;position:relative;margin-bottom:4px;transform:translate3d(0,var(--film-text-shift,0px),0)}
+.film-text .eyebrow{color:#e5c9a5;margin-bottom:22px}
+.film-title{font-family:var(--serif);font-size:clamp(49px,7.5vw,112px);line-height:1.01;letter-spacing:-.065em;max-width:850px;text-shadow:0 6px 30px #0b100b50}
+.film-title em{color:#e1c6a5;font-weight:400}
+.film-detail{font-size:clamp(14px,1.3vw,17px);color:#f5ede0cc;max-width:455px;line-height:1.7;margin-top:23px}
+.film-chapters{position:absolute;left:var(--gutter);right:var(--gutter);bottom:27px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.film-chapter{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;color:#fff9;padding:11px 0;text-align:left;font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:600}
+.film-chapter-track{height:2px;width:100%;background:#ffffff3f;overflow:hidden}
+.film-chapter-track i{display:block;width:100%;height:100%;background:#e1c29d;transform:scaleX(var(--fill,0));transform-origin:left;will-change:transform}
+.film-chapter.active,.film-chapter:hover{color:#fff}
+.film-chapter .chapter-label{display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px}
+.film-chapter .chapter-label b{font-size:10px;letter-spacing:.04em;font-weight:400;color:#e5c9a5;opacity:0;transition:opacity .3s}
+.film-chapter.active .chapter-label b{opacity:1}
+.film-stage .film-vignette{position:absolute;inset:0;pointer-events:none;z-index:0;border:1px solid #ffffff0a;box-shadow:inset 0 0 120px #0002}
+.film.no-scrub{height:auto}
+.film.no-scrub .film-stage{position:relative;min-height:560px;height:88svh}
+.film.no-scrub .film-instruction{display:none}
+.film.no-scrub .film-shot{will-change:auto}
+.film.no-scrub .film-text{transform:none}
+
+/* Editorial curtain reveals with natural depth and perspective. */
+.js .reveal{transition:opacity 1s var(--ease),transform 1s var(--ease);transform:translate3d(0,42px,0)}
+.js .reveal.visible{transform:none}
+.js .display.reveal{clip-path:inset(0 0 100% 0);transition:clip-path 1.25s cubic-bezier(.16,.8,.24,1),opacity .85s var(--ease),transform 1.15s var(--ease)}
+.js .display.reveal.visible{clip-path:inset(0 -3% -10% 0)}
+.js .arch-frame.reveal{clip-path:inset(6% 11% 6% 11%);transform:none;transition:clip-path 1.4s cubic-bezier(.16,.8,.24,1),opacity .9s var(--ease)}
+.js .arch-frame.reveal.visible{clip-path:inset(0)}
+.js .gallery-item.reveal{opacity:.15;transform:translate3d(0,58px,0)}
+.js .gallery-item.reveal.visible{opacity:1;transform:none}
+.gallery-image{isolation:isolate;transform:perspective(1100px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transform-origin:center;transition:transform .75s var(--ease),box-shadow .75s var(--ease);will-change:transform}
+.gallery-item:hover .gallery-image{box-shadow:0 18px 36px #121a1425}
+.gallery-image .photo{transform:translate3d(var(--image-dx,0px),var(--image-dy,0px),0) scale(1.035);transition:transform .85s var(--ease)}
+.gallery-item:hover .photo,.gallery-item:focus-visible .photo{transform:translate3d(var(--image-dx,0px),var(--image-dy,0px),0) scale(1.09)}
+.gallery-image:after{content:"";position:absolute;inset:0;opacity:var(--sheen-opacity,0);background:radial-gradient(circle at var(--sheen-x,50%) var(--sheen-y,50%),#f1debd35,transparent 50%);pointer-events:none;transition:opacity .5s;mix-blend-mode:screen}
+.gallery-image .open-icon{z-index:2}
+.tour-image{transition:opacity 1.1s cubic-bezier(.4,0,.2,1),transform 10s linear}
+.tour-panel p:not(.eyebrow){min-height:65px}.tour-panel .eyebrow{font-size:10px;min-height:auto}
+.tour-visual::before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;border:1px solid #ffffff12}
+dialog{max-height:calc(100svh - 30px);height:fit-content;overflow:auto;margin:auto}
+dialog::backdrop{backdrop-filter:blur(6px);background:#0a100bc9}
+.lightbox-media{aspect-ratio:16/9;max-height:calc(100svh - 125px)}
+.motion-off .hero-media,.motion-off .hero-body,.motion-off .gallery-image,.motion-off .gallery-image .photo{transform:none;opacity:1}
+.motion-off .hero-title-mask>span,.motion-off .js .display.reveal,.motion-off .display.reveal,.motion-off .arch-frame.reveal{clip-path:none;opacity:1;transform:none}
+.motion-off .gallery-image:after{opacity:0}
+@media (max-width:760px){
+  .film{height:270svh}
+  .film-stage{min-height:530px;padding:95px var(--gutter) 115px}
+  .film-top{top:100px}
+  .film-top .eyebrow{font-size:9px;letter-spacing:.12em;gap:7px}
+  .film-top .eyebrow:before{width:19px}
+  .film-instruction{font-size:0!important}
+  .film-instruction::after{font-size:20px}
+  .film-title{font-size:clamp(43px,11vw,70px)}
+  .film-text .eyebrow{font-size:9px;letter-spacing:.16em;margin-bottom:15px}
+  .film-detail{margin-top:15px;line-height:1.6}
+  .film-chapters{gap:9px;bottom:20px}
+  .film-chapter{font-size:9px;letter-spacing:.06em;gap:10px}
+  .film-chapter .chapter-label b{display:none}
+  .film-overlay{background:linear-gradient(0deg,#07110be8 0%,#07110b58 62%,#07110b45)}
+  .film-shot:nth-child(1){background-position:61% center}
+  .film.no-scrub .film-stage{height:80svh;min-height:520px}
+  .tour-panel p:not(.eyebrow){min-height:0}
+  .hero-media{transform:translate3d(0,var(--camera-y,0px),0) scale(var(--camera-zoom,1.045))}
+  .gallery-image{transform:none}
+}
+@media (max-height:600px) and (min-width:761px){
+  .film-stage{min-height:0;padding-top:100px;padding-bottom:92px}
+  .film-top{top:90px}
+  .film-title{font-size:clamp(45px,7vw,83px)}
+  .film-detail{margin-top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-media,.hero-body,.gallery-image,.gallery-image .photo,.film-text{transform:none!important;opacity:1!important}
+  .hero-title-mask>span,.js .display.reveal,.js .arch-frame.reveal{clip-path:none!important;opacity:1!important;transform:none!important}
+  .film{height:auto}.film-stage{position:relative;height:88svh}.film-instruction{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -45,7 +153,7 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
 <div class="progress" aria-hidden="true"><i id="scroll-progress"></i></div>
 <header class="header" id="header">
   <a href="#top" class="brand" aria-label="Aureon Estates home"><span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-name">AUREON<small>ESTATES</small></span></a>
-  <nav class="nav" id="nav" aria-label="Main navigation"><a href="#residence">Residence</a><a href="#experience">Experience</a><a href="#gallery">Gallery</a><a class="mobile-inquiry" href="#contact">Private inquiry</a></nav>
+  <nav class="nav" id="nav" aria-label="Main navigation"><a href="#residence">Residence</a><a href="#journey">Experience</a><a href="#gallery">Gallery</a><a class="mobile-inquiry" href="#contact">Private inquiry</a></nav>
   <a class="nav-cta" href="#contact">Private inquiry ↗</a>
   <button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav">Menu <i aria-hidden="true"></i></button>
 </header>
@@ -55,9 +163,9 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-body">
       <p class="eyebrow">Aureon Estates · Architectural living</p>
-      <h1>Beyond<br>the <em>ordinary.</em></h1>
+      <h1 aria-label="Beyond the ordinary."><span class="hero-title-mask"><span>Beyond</span></span> <span class="hero-title-mask"><span>the <em>ordinary.</em></span></span></h1>
       <p class="hero-copy">Discover an extraordinary approach to modern living, where architecture, nature and silence come together.</p>
-      <a class="btn btn-light" href="#experience">Explore the experience <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="btn btn-light" href="#journey">Begin the journey <span class="arrow" aria-hidden="true">↗</span></a>
     </div>
     <div class="hero-bottom"><a class="scroll-link" href="#residence"><span aria-hidden="true">↓</span> Scroll to discover</a>
       <div class="scene-controls"><span class="scene-number" id="scene-number">01 / 03</span><div class="scene-dots" aria-label="Choose cinematic scene"><button class="scene-dot active" data-scene="0" aria-label="Exterior scene" aria-pressed="true"></button><button class="scene-dot" data-scene="1" aria-label="Interior scene" aria-pressed="false"></button><button class="scene-dot" data-scene="2" aria-label="Pool scene" aria-pressed="false"></button></div><button class="motion-btn" id="motion-btn" aria-label="Pause automatic motion" title="Pause automatic motion">Ⅱ</button></div>
@@ -71,6 +179,26 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
     </div>
     <div class="arch-frame reveal"><div class="arch-picture parallax" role="img" aria-label="Cinematic contemporary architectural residence"></div><div class="arch-caption"><p>Designed to be experienced.</p><span>Architectural vision</span></div></div>
     <div class="features"><div class="feature reveal"><h3>Quiet architecture</h3><p>Clean lines, carefully considered proportions and a sense of timelessness.</p></div><div class="feature reveal"><h3>Effortless interiors</h3><p>Natural textures and open spaces that balance warmth with refinement.</p></div><div class="feature reveal"><h3>Indoor, meets out.</h3><p>Spaces that invite natural light and a deeper connection to the landscape.</p></div></div>
+  </section>
+  <section class="film" id="journey" aria-label="Scroll-driven cinematic architectural journey">
+    <div class="film-stage">
+      <div class="film-visual" aria-hidden="true">
+        <div class="film-shot"></div><div class="film-shot"></div><div class="film-shot"></div><div class="film-shot"></div>
+      </div>
+      <div class="film-overlay" aria-hidden="true"></div><div class="film-vignette" aria-hidden="true"></div>
+      <div class="film-top"><p class="eyebrow">The cinematic journey</p><span class="film-instruction">Scroll to explore</span></div>
+      <div class="film-text" id="film-text">
+        <p class="eyebrow" id="film-subtitle">The arrival</p>
+        <h2 class="film-title" id="film-title">A place above<br>the <em>ordinary.</em></h2>
+        <p class="film-detail" id="film-detail">A quiet architectural statement, suspended between the landscape and the horizon.</p>
+      </div>
+      <div class="film-chapters" aria-label="Journey chapters">
+        <button class="film-chapter active" data-film-chapter="0" aria-pressed="true"><span class="film-chapter-track"><i></i></span><span class="chapter-label">Arrival <b aria-hidden="true">↗</b></span></button>
+        <button class="film-chapter" data-film-chapter="1" aria-pressed="false"><span class="film-chapter-track"><i></i></span><span class="chapter-label">Living <b aria-hidden="true">↗</b></span></button>
+        <button class="film-chapter" data-film-chapter="2" aria-pressed="false"><span class="film-chapter-track"><i></i></span><span class="chapter-label">Outdoors <b aria-hidden="true">↗</b></span></button>
+        <button class="film-chapter" data-film-chapter="3" aria-pressed="false"><span class="film-chapter-track"><i></i></span><span class="chapter-label">Wellness <b aria-hidden="true">↗</b></span></button>
+      </div>
+    </div>
   </section>
   <section class="experience" id="experience">
     <div class="wrap">
@@ -132,7 +260,7 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
   function setTour(n){tourIndex=(n+tourData.length)%tourData.length;tourElapsed=0;const d=tourData[tourIndex];tourImages.forEach((el,i)=>el.classList.toggle("active",i===tourIndex));tourTabs.forEach((el,i)=>{el.classList.toggle("active",i===tourIndex);el.setAttribute("aria-pressed",String(i===tourIndex));});$("#tour-title").textContent=d.title;$("#tour-description").textContent=d.copy;$("#tour-chapter").textContent=d.chapter;$("#tour-image-caption").textContent=d.caption;$("#tour-visual").setAttribute("aria-label",d.caption);$("#tour-count").textContent=pad(tourIndex+1)+" / 04";$("#tour-progress").style.transform="scaleX(0)";}
   function setMotion(on){motion=on;document.documentElement.classList.toggle("motion-off",!on);const b=$("#motion-btn");b.textContent=on?"Ⅱ":"▶";b.setAttribute("aria-label",on?"Pause automatic motion":"Play automatic motion");b.title=on?"Pause automatic motion":"Play automatic motion";if(!on)tourPlaying=false;updateTourButton();if(!on){$$(".parallax").forEach(el=>el.style.setProperty("--parallax","0px"));$$(".reveal").forEach(el=>el.classList.add("visible"));}}
   function updateTourButton(){const b=$("#tour-play");b.textContent=tourPlaying&&motion?"Pause tour":"Play tour";b.setAttribute("aria-pressed",String(tourPlaying&&motion));}
-  function nextFrame(now){const delta=Math.min(100,now-last);last=now;if(!document.hidden&&motion){if(heroVisible){heroElapsed+=delta;if(heroElapsed>=8500)setScene(heroIndex+1);}if(tourVisible&&tourPlaying&&!dialog.open){tourElapsed+=delta;if(tourElapsed>=6500)setTour(tourIndex+1);$("#tour-progress").style.transform="scaleX("+Math.min(1,tourElapsed/6500)+")";}}requestAnimationFrame(nextFrame);}
+  function nextFrame(now){const delta=Math.min(100,now-last);last=now;if(!document.hidden&&motion){if(heroVisible){heroElapsed+=delta;if(heroElapsed>=8500)setScene(heroIndex+1);sceneDots[heroIndex].style.setProperty("--hero-progress",(heroElapsed/8500*100).toFixed(1)+"%");}if(tourVisible&&tourPlaying&&!dialog.open){tourElapsed+=delta;if(tourElapsed>=6500)setTour(tourIndex+1);$("#tour-progress").style.transform="scaleX("+Math.min(1,tourElapsed/6500)+")";}}requestAnimationFrame(nextFrame);}
   sceneDots.forEach((b,i)=>b.addEventListener("click",()=>setScene(i)));
   tourTabs.forEach((b,i)=>b.addEventListener("click",()=>setTour(i)));
   $("#tour-prev").addEventListener("click",()=>setTour(tourIndex-1));
@@ -162,5 +290,129 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
   setMotion(motion);setScene(0);setTour(0);onScroll();requestAnimationFrame(nextFrame);
 })();
 </script>
+<script>
+(function(){
+"use strict";
+const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const reduced=window.matchMedia("(prefers-reduced-motion: reduce)"), fine=window.matchMedia("(hover:hover) and (pointer:fine)");
+const hero=$(".hero"),media=$(".hero-media"),film=$("#journey"),stage=$(".film-stage"),shots=$$(".film-shot"),chapters=$$(".film-chapter"),filmText=$("#film-text");
+const story=[
+  {label:"The arrival",title:"A place above<br>the <em>ordinary.</em>",description:"A quiet architectural statement, suspended between the landscape and the horizon."},
+  {label:"The interior",title:"Light changes<br><em>everything.</em>",description:"An open, layered interior where material, perspective and warmth invite you to stay."},
+  {label:"The outdoor experience",title:"A horizon without<br><em>boundaries.</em>",description:"The stillness of water and the expansive sky bring the landscape closer."},
+  {label:"The private retreat",title:"A moment<br>of <em>stillness.</em>",description:"A refined space to slow down, reset and reconnect with the quiet details of living."}
+];
+const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+let pointerX=0,pointerY=0,cameraX=0,cameraY=0,cameraZoom=1.045,target=0,position=0,scene=-1,frame=0,heroOn=true,filmOn=false,manual=0,last=performance.now(),filmTop=0,filmTravel=0,heroHeight=hero.offsetHeight,stopMotion=false;
+function enabled(){return !reduced.matches&&!root.classList.contains("motion-off")}
+function animateText(el,fromY=16){
+  if(!enabled()||typeof el.animate!=="function")return;
+  el.getAnimations().forEach(a=>a.cancel());
+  el.animate([{opacity:0,transform:"translate3d(0,"+fromY+"px,0)"},{opacity:1,transform:"none"}],{duration:650,easing:"cubic-bezier(.16,.8,.24,1)"});
+}
+function updateScene(index,animate=true){
+  if(index===scene)return;scene=index;const item=story[index];
+  $("#film-subtitle").textContent=item.label;$("#film-title").innerHTML=item.title;$("#film-detail").textContent=item.description;
+  chapters.forEach((el,i)=>{el.classList.toggle("active",i===index);el.setAttribute("aria-pressed",String(i===index));});
+  if(animate){animateText($("#film-subtitle"),9);animateText($("#film-title"),32);animateText($("#film-detail"),17);}
+}
+function renderFilm(progress,force=false){
+ const pos=clamp(progress)*(shots.length-1);
+ const index=Math.min(shots.length-1,Math.floor(pos)),frac=pos-index,blend=smooth((frac-.30)/.55);
+ let selected=frac>=.57&&index<shots.length-1?index+1:index;
+ if(!enabled()){selected=manual;shots.forEach((shot,i)=>{shot.style.opacity=i===manual?"1":"0";shot.style.transform="none";});}
+ else{
+  shots.forEach((shot,i)=>{
+    const opacity=i===index?1:i===index+1?blend:0;
+    const phase=clamp(Math.abs(pos-i),0,1),zoom=1.035+phase*.087;
+    const direction=i%2===0?1:-1;
+    // Camera movement follows scroll, including the transition between shots.
+    shot.style.opacity=opacity.toFixed(3);
+    if(opacity>0||force)shot.style.transform="translate3d("+(direction*(pos-i)*12).toFixed(2)+"px,"+((pos-i)*6).toFixed(2)+"px,0) scale("+zoom.toFixed(4)+")";
+  });
+ }
+ updateScene(selected,!force);
+ chapters.forEach((chapter,i)=>{
+   const fill=!enabled()?(i<=manual?1:0):i<index?1:i===index?(index===shots.length-1?1:clamp(frac+.06)):0;
+   chapter.style.setProperty("--fill",fill.toFixed(3));
+ });
+}
+function measure(){
+ heroHeight=hero.offsetHeight;
+ const rect=film.getBoundingClientRect();filmTop=window.scrollY+rect.top;filmTravel=Math.max(1,film.offsetHeight-stage.offsetHeight);
+ target=clamp((window.scrollY-filmTop)/filmTravel);
+ if(!enabled()){position=target;renderFilm(position,true);}
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(tick)}
+function tick(now){
+ frame=0;const dt=clamp((now-last)/16.67,.25,3),ease=1-Math.pow(.89,dt);last=now;
+ if(!enabled())return;
+ const y=window.scrollY;
+ let cameraMoving=false;
+ if(heroOn){
+  const scroll=clamp(y/Math.max(1,heroHeight));
+  cameraX+=(pointerX*13-cameraX)*ease;
+  cameraY+=(pointerY*10-scroll*24-cameraY)*ease;
+  cameraZoom+=(1.045+scroll*.11-cameraZoom)*ease;
+  media.style.setProperty("--camera-x",cameraX.toFixed(2)+"px");media.style.setProperty("--camera-y",cameraY.toFixed(2)+"px");media.style.setProperty("--camera-zoom",cameraZoom.toFixed(4));
+  hero.style.setProperty("--hero-shift",(-scroll*45).toFixed(2)+"px");
+  hero.style.setProperty("--hero-fade",(1-smooth((scroll-.28)/.72)*.85).toFixed(3));
+  cameraMoving=Math.abs(pointerX*13-cameraX)>.03||Math.abs(pointerY*10-scroll*24-cameraY)>.03||Math.abs(1.045+scroll*.11-cameraZoom)>.0002;
+ }
+ if(filmOn){
+  target=clamp((y-filmTop)/filmTravel);
+  position+=(target-position)*Math.min(1,ease*1.45);
+  if(Math.abs(position-target)<.0005)position=target;
+  renderFilm(position);
+ }
+ if(heroOn&&cameraMoving||filmOn&&Math.abs(position-target)>.00001)schedule();
+}
+function handleScroll(){
+ const y=window.scrollY;heroOn=y<heroHeight+8;
+ const rect=film.getBoundingClientRect();filmOn=rect.bottom>0&&rect.top<window.innerHeight;
+ if(filmOn||heroOn)schedule();
+}
+function syncMotion(){
+ stopMotion=!enabled();film.classList.toggle("no-scrub",stopMotion);
+ if(stopMotion){
+  if(frame){cancelAnimationFrame(frame);frame=0;}
+  cameraX=cameraY=pointerX=pointerY=0;cameraZoom=1.045;hero.style.removeProperty("--hero-fade");hero.style.removeProperty("--hero-shift");
+  manual=Math.max(0,scene);renderFilm(0,true);
+ }else{measure();position=target;renderFilm(position,true);handleScroll();}
+}
+window.addEventListener("scroll",handleScroll,{passive:true});
+window.addEventListener("resize",()=>{measure();handleScroll();},{passive:true});
+window.addEventListener("load",()=>{measure();handleScroll();},{once:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measure();handleScroll();});
+new MutationObserver(syncMotion).observe(root,{attributes:true,attributeFilter:["class"]});
+if(reduced.addEventListener)reduced.addEventListener("change",syncMotion);
+if(fine.matches){
+ hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();pointerX=clamp((e.clientX-r.left)/r.width,-.5,1.5)*2-1;pointerY=clamp((e.clientY-r.top)/r.height,0,1)*2-1;schedule();},{passive:true});
+ hero.addEventListener("pointerleave",()=>{pointerX=pointerY=0;schedule();},{passive:true});
+ $$(".gallery-item").forEach(card=>{
+  const image=card.querySelector(".gallery-image");
+  card.addEventListener("pointermove",e=>{
+    if(!enabled())return;const r=image.getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width),y=clamp((e.clientY-r.top)/r.height);
+    image.style.setProperty("--tilt-x",((.5-y)*7).toFixed(2)+"deg");image.style.setProperty("--tilt-y",((x-.5)*7).toFixed(2)+"deg");
+    image.style.setProperty("--image-dx",((x-.5)*-11).toFixed(2)+"px");image.style.setProperty("--image-dy",((y-.5)*-11).toFixed(2)+"px");
+    image.style.setProperty("--sheen-x",(x*100).toFixed(1)+"%");image.style.setProperty("--sheen-y",(y*100).toFixed(1)+"%");image.style.setProperty("--sheen-opacity",".65");
+  },{passive:true});
+  card.addEventListener("pointerleave",()=>{["--tilt-x","--tilt-y","--image-dx","--image-dy","--sheen-opacity"].forEach(v=>image.style.removeProperty(v));},{passive:true});
+ });
+}
+chapters.forEach((chapter,i)=>chapter.addEventListener("click",()=>{
+  if(!enabled()){manual=i;renderFilm(0,true);return;}
+  measure();const next=clamp(i/(chapters.length-1));
+  window.scrollTo({top:filmTop+filmTravel*next,behavior:"smooth"});
+}));
+const tourTitle=$("#tour-title"),tourDesc=$("#tour-description"),tourChapter=$("#tour-chapter");
+new MutationObserver(()=>{animateText(tourTitle,20);animateText(tourDesc,12);animateText(tourChapter,10);}).observe(tourTitle,{childList:true,characterData:true,subtree:true});
+const lightboxMedia=$("#lightbox-media"),lightbox=$("#lightbox");
+new MutationObserver(()=>{if(lightbox.open&&enabled()&&typeof lightboxMedia.animate==="function"){lightboxMedia.getAnimations().forEach(a=>a.cancel());lightboxMedia.animate([{opacity:.35,transform:"scale(.985)"},{opacity:1,transform:"scale(1)"}],{duration:560,easing:"cubic-bezier(.15,.75,.25,1)"});}}).observe(lightboxMedia,{attributes:true,attributeFilter:["style"]});
+measure();syncMotion();renderFilm(position,true);handleScroll();
+})();
+
+</script>
 </body>
 </html>
+
