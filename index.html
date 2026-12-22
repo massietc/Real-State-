@@ -92,8 +92,9 @@ dialog{max-width:none;max-height:none;width:min(1140px,calc(100% - 30px));height
 /* Editorial curtain reveals with natural depth and perspective. */
 .js .reveal{transition:opacity 1s var(--ease),transform 1s var(--ease);transform:translate3d(0,42px,0)}
 .js .reveal.visible{transform:none}
-.js .display.reveal{clip-path:inset(0 0 100% 0);transition:clip-path 1.25s cubic-bezier(.16,.8,.24,1),opacity .85s var(--ease),transform 1.15s var(--ease)}
-.js .display.reveal.visible{clip-path:inset(0 -3% -10% 0)}
+.js .display.reveal{clip-path:none;transition:opacity .85s var(--ease),transform 1.15s var(--ease)}
+.js .display.reveal.visible{animation:editorial-curtain 1.15s cubic-bezier(.16,.8,.24,1) both}
+@keyframes editorial-curtain{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 -3% -10% 0)}}
 .js .arch-frame.reveal{clip-path:inset(6% 11% 6% 11%);transform:none;transition:clip-path 1.4s cubic-bezier(.16,.8,.24,1),opacity .9s var(--ease)}
 .js .arch-frame.reveal.visible{clip-path:inset(0)}
 .js .gallery-item.reveal{opacity:.15;transform:translate3d(0,58px,0)}
