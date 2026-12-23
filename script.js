@@ -8,12 +8,71 @@
   const menu = $('#menuToggle'), nav = $('#siteNav');
   menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));menu.setAttribute('aria-label',open?'Open navigation':'Close navigation');nav.classList.toggle('open',!open);});
   $$('#siteNav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation');}));
-  const video=$('#heroVideo'), motion=$('#motionToggle');
-  const updateMotion=()=>{const paused=video.paused;motion.innerHTML=paused?'▶ <span>Play motion</span>':'Ⅱ <span>Pause motion</span>';motion.setAttribute('aria-label',paused?'Play background motion':'Pause background motion');};
-  video.addEventListener('play',updateMotion);video.addEventListener('pause',updateMotion);video.addEventListener('error',()=>{video.hidden=true;motion.hidden=true;});
-  if(reduced.matches) {video.pause(); motion.hidden=true;}
-  motion.addEventListener('click',()=>video.paused?video.play().catch(()=>{}):video.pause());
-  const heroWatch=new IntersectionObserver(entries=>{if(!entries[0].isIntersecting&&!video.paused){video.pause();}}, {threshold:0});heroWatch.observe($('.hero'));
+  // Mobile browsers can reject autoplay or suspend media when the hero leaves the screen.
+  const video=$('#heroVideo'), motion=$('#motionToggle'), fallback=$('#heroMotionFallback'), hero=$('.hero');
+  const mobile=window.matchMedia('(max-width: 760px)').matches;
+  const mediaBase=mobile?'assets/roofing-hero-mobile-v2':'assets/roofing-hero-v2';
+  video.defaultMuted=true; video.muted=true; video.playsInline=true; video.loop=true; video.autoplay=true;
+  video.setAttribute('muted',''); video.setAttribute('playsinline',''); video.setAttribute('webkit-playsinline','');
+  if(mobile){video.poster=mediaBase+'-poster.webp';video.src=mediaBase+'.mp4';}
+  let userPaused=false, inView=true, fallbackActive=false, pending=false, attemptId=0;
+  const eligible=()=>inView&&!userPaused&&!document.hidden&&!reduced.matches;
+  const playing=()=>!video.paused&&!video.ended&&video.readyState>=2;
+  function updateMotion(){
+    const moving=eligible()&&(fallbackActive||playing());
+    motion.innerHTML=moving?'Ⅱ <span>Pause motion</span>':'▶︎ <span>Play motion</span>';
+    motion.setAttribute('aria-label',moving?'Pause background motion':'Play background motion');
+    motion.hidden=reduced.matches;
+  }
+  function hideFallback(){
+    fallbackActive=false; fallback.hidden=true; fallback.removeAttribute('src'); video.classList.remove('is-fallback');
+  }
+  function showFallback(){
+    if(!eligible()||playing())return;
+    if(!fallbackActive){fallbackActive=true;fallback.src=mediaBase+'-motion.webp';fallback.hidden=false;video.classList.add('is-fallback');}
+    updateMotion();
+  }
+  function stopMotion(){
+    ++attemptId;pending=false;hideFallback();video.pause();updateMotion();
+  }
+  function startMotion(force=false){
+    if(!eligible()){updateMotion();return;}
+    if(playing()){hideFallback();updateMotion();return;}
+    if(pending||(fallbackActive&&!force))return;
+    const id=++attemptId;pending=true;video.muted=true;
+    const timeout=setTimeout(()=>{if(attemptId===id&&eligible()&&!playing()){pending=false;showFallback();}},1400);
+    let result;
+    try{result=video.play();}catch(err){clearTimeout(timeout);pending=false;showFallback();return;}
+    Promise.resolve(result).then(()=>{
+      clearTimeout(timeout);if(id!==attemptId)return;pending=false;
+      if(!eligible()){stopMotion();return;}
+      if(playing())hideFallback();else showFallback();updateMotion();
+    }).catch(()=>{
+      clearTimeout(timeout);if(id!==attemptId)return;pending=false;showFallback();updateMotion();
+    });
+  }
+  video.addEventListener('playing',()=>{if(!eligible()){stopMotion();return;}hideFallback();updateMotion();});
+  video.addEventListener('pause',()=>{if(eligible()&&!pending)showFallback();updateMotion();});
+  video.addEventListener('error',()=>{pending=false;showFallback();updateMotion();});
+  video.addEventListener('canplay',()=>startMotion());
+  fallback.addEventListener('error',()=>{if(fallbackActive){hideFallback();updateMotion();}});
+  motion.addEventListener('click',()=>{
+    if(eligible()&&(fallbackActive||playing())){userPaused=true;stopMotion();}
+    else{userPaused=false;startMotion(true);}
+  });
+  if('IntersectionObserver' in window){
+    const heroWatch=new IntersectionObserver(entries=>{
+      const visible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.08;
+      if(visible===inView)return;inView=visible;
+      if(inView)startMotion();else stopMotion();
+    },{threshold:[0,.08]});heroWatch.observe(hero);
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMotion();else startMotion();});
+  window.addEventListener('pageshow',()=>startMotion());
+  const preferenceChanged=()=>{if(reduced.matches)stopMotion();else startMotion(true);};
+  if(reduced.addEventListener)reduced.addEventListener('change',preferenceChanged);else reduced.addListener(preferenceChanged);
+  document.addEventListener('pointerdown',e=>{if(fallbackActive&&eligible()&&!motion.contains(e.target))startMotion(true);},{passive:true});
+  preferenceChanged();
   // Projects
   $$('.filter').forEach(btn=>btn.addEventListener('click',()=>{const filter=btn.dataset.filter;$$('.filter').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn));});$$('.project').forEach(p=>{p.hidden=filter!=='all'&&p.dataset.category!==filter;if(!p.hidden)p.classList.add('visible');});}));
   // ZIP check is deliberately a concept, not a service availability guarantee.
